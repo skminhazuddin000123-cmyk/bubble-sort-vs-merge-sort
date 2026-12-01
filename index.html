@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bubble Sort vs Merge Sort</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <p class="tag">COMPUTER SCIENCE MINI PROJECT</p>
+      <h1>Sorting Algorithm Comparison</h1>
+      <p>Compare Bubble Sort and Merge Sort on the same list of numbers.</p>
+    </header>
+
+    <section class="panel">
+      <h2>Visual Sorting Simulation</h2>
+      <p>Watch Bubble Sort and Merge Sort work
+         side by side with animated bars.</p>
+
+      <a id="simLink" href="simulation.html" target="_blank"
+         class="simulation-button">
+         Start Visual Simulation
+      </a>
+    </section>
+
+    <section class="panel controls">
+      <label for="numbers">Enter numbers separated by commas</label>
+      <textarea id="numbers" rows="2">64, 25, 12, 22, 11, 90, 34, 5</textarea>
+      <div class="buttons">
+        <button id="randomBtn" class="light">Generate Random List</button>
+        <button id="runBtn">Run Both Algorithms</button>
+        <button id="resetBtn" class="light">Reset</button>
+      </div>
+      <p id="error" class="error" role="alert"></p>
+    </section>
+
+    <section class="grid">
+      <article class="panel">
+        <div class="heading">
+          <h2>Bubble Sort</h2><span class="pill">O(n²) average</span>
+        </div>
+        <p class="description">Repeatedly compares adjacent values and swaps them when they are in the wrong order.</p>
+        <div class="metric"><span>Execution time</span><strong id="bubbleTime">—</strong></div>
+        <div class="metric"><span>Comparisons</span><strong id="bubbleComparisons">—</strong></div>
+        <div class="metric"><span>Swaps</span><strong id="bubbleSwaps">—</strong></div>
+        <h3>Sorted output</h3>
+        <p id="bubbleOutput" class="output">—</p>
+        <h3>Simulation steps</h3>
+        <div id="bubbleSteps" class="steps">Run the algorithms to see the steps.</div>
+      </article>
+
+      <article class="panel">
+        <div class="heading">
+          <h2>Merge Sort</h2><span class="pill green">O(n log n)</span>
+        </div>
+        <p class="description">Divides the list into smaller parts, sorts them, and merges the parts together.</p>
+        <div class="metric"><span>Execution time</span><strong id="mergeTime">—</strong></div>
+        <div class="metric"><span>Comparisons</span><strong id="mergeComparisons">—</strong></div>
+        <div class="metric"><span>Merges</span><strong id="mergeMerges">—</strong></div>
+        <h3>Sorted output</h3>
+        <p id="mergeOutput" class="output">—</p>
+        <h3>Simulation steps</h3>
+        <div id="mergeSteps" class="steps">Run the algorithms to see the steps.</div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <h2>Performance comparison</h2>
+      <p class="description">Both algorithms receive exactly the same input list. Very small timing differences can vary between runs and computers.</p>
+      <div id="summary" class="summary">Run both algorithms to compare their results.</div>
+    </section>
+    <footer>Mini Project: Sorting Comparison · Bubble Sort and Merge Sort</footer>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    (function () {
+      const numbersInput = document.getElementById("numbers");
+      const simLink = document.getElementById("simLink");
+      const randomBtn = document.getElementById("randomBtn");
+
+      function syncSimulationUrl() {
+        if (!numbersInput || !simLink) return;
+        const cleaned = numbersInput.value
+          .split(",")
+          .map((n) => n.trim())
+          .filter((n) => n !== "" && !Number.isNaN(Number(n)))
+          .map(Number);
+
+        simLink.href = cleaned.length > 0
+          ? `simulation.html?nums=${encodeURIComponent(cleaned.join(","))}`
+          : "simulation.html";
+      }
+
+      numbersInput?.addEventListener("input", syncSimulationUrl);
+      simLink?.addEventListener("click", syncSimulationUrl);
+      randomBtn?.addEventListener("click", () => setTimeout(syncSimulationUrl, 0));
+      syncSimulationUrl();
+    })();
+  </script>
+</body>
+</html>
