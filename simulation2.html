@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visual Sorting Simulation</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 24px;
+      text-align: center;
+    }
+    .controls {
+      margin-bottom: 14px;
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .list-bar {
+      max-width: 1100px;
+      margin: 0 auto 24px;
+      background: #1e293b;
+      padding: 14px 18px;
+      border-radius: 10px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .list-bar label {
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+    #listInput {
+      width: 340px;
+      max-width: 100%;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+    }
+    button, input {
+      padding: 10px 16px;
+      border-radius: 6px;
+      border: none;
+      font-size: 1rem;
+    }
+    button {
+      background: #3b82f6;
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.secondary {
+      background: #334155;
+    }
+    button:disabled {
+      background: #475569;
+      cursor: not-allowed;
+    }
+    .arenas {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .box {
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 12px;
+    }
+    .bars {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 4px;
+      height: 260px;
+      margin-top: 16px;
+      padding-top: 20px;
+    }
+    .bar {
+      flex: 1;
+      background: #38bdf8;
+      border-radius: 4px 4px 0 0;
+      transition: height 0.15s ease, background-color 0.15s ease;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      font-size: 0.75rem;
+      color: #0f172a;
+      font-weight: bold;
+      padding-bottom: 4px;
+    }
+    .bar.active { background: #f43f5e; }
+    .bar.sorted { background: #22c55e; }
+  </style>
+</head>
+<body>
+  <h1>Visual Sorting Simulation</h1>
+
+  <div class="controls">
+    <button id="newArrBtn">Generate New Array</button>
+    <button id="startBtn">Start Simulation</button>
+    <label>Speed: <input type="range" id="speed" min="20" max="400" value="120" /></label>
+  </div>
+
+  <div class="list-bar">
+    <label for="listInput">List:</label>
+    <input type="text" id="listInput" placeholder="e.g. 64, 25, 12, 22, 11, 90, 34, 5" />
+    <button id="applyListBtn" class="secondary">Apply List</button>
+  </div>
+
+  <div class="arenas">
+    <div class="box">
+      <h2>Bubble Sort</h2>
+      <div id="bubbleBars" class="bars"></div>
+    </div>
+    <div class="box">
+      <h2>Merge Sort</h2>
+      <div id="mergeBars" class="bars"></div>
+    </div>
+  </div>
+
+  <script>
+    let baseArray = [];
+    const bubbleContainer = document.getElementById("bubbleBars");
+    const mergeContainer = document.getElementById("mergeBars");
+    const newArrBtn = document.getElementById("newArrBtn");
+    const startBtn = document.getElementById("startBtn");
+    const applyListBtn = document.getElementById("applyListBtn");
+    const listInput = document.getElementById("listInput");
+    const speedInput = document.getElementById("speed");
+
+    const sleep = () => new Promise(r => setTimeout(r, 420 - Number(speedInput.value)));
+
+    function parseNumbers(text) {
+      if (!text) return null;
+      const parsed = text
+        .split(",")
+        .map(n => Number(n.trim()))
+        .filter(n => Number.isFinite(n));
+      return parsed.length > 0 ? parsed : null;
+    }
+
+    function getNumbersFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      return parseNumbers(params.get("nums"));
+    }
+
+    function generateArray(size = 15, customArray = null) {
+      baseArray = customArray
+        ? [...customArray]
+        : Array.from({ length: size }, () => Math.floor(Math.random() * 85) + 15);
+      listInput.value = baseArray.join(", ");
+      renderBars(bubbleContainer, baseArray);
+      renderBars(mergeContainer, baseArray);
+    }
+
+    function renderBars(container, arr, activeIndices = [], sortedIndices = []) {
+      const maxVal = Math.max(...arr.map(v => Math.abs(v)), 1);
+      container.innerHTML = "";
+      arr.forEach((val, idx) => {
+        const bar = document.createElement("div");
+        bar.className = "bar";
+        if (activeIndices.includes(idx)) bar.classList.add("active");
+        if (sortedIndices.includes(idx)) bar.classList.add("sorted");
+        const heightPx = Math.max((Math.abs(val) / maxVal) * 220, 18);
+        bar.style.height = `${heightPx}px`;
+        bar.textContent = val;
+        container.appendChild(bar);
+      });
+    }
+
+    async function runBubbleSort(arr) {
+      const n = arr.length;
+      const sorted = [];
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n - i - 1; j++) {
+          renderBars(bubbleContainer, arr, [j, j + 1], sorted);
+          await sleep();
+          if (arr[j] > arr[j + 1]) {
+            [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+            renderBars(bubbleContainer, arr, [j, j + 1], sorted);
+            await sleep();
+          }
+        }
+        sorted.push(n - i - 1);
+      }
+      renderBars(bubbleContainer, arr, [], arr.map((_, i) => i));
+    }
+
+    async function runMergeSort(arr, l = 0, r = arr.length - 1) {
+      if (l >= r) return;
+      const m = Math.floor((l + r) / 2);
+      await runMergeSort(arr, l, m);
+      await runMergeSort(arr, m + 1, r);
+
+      const left = arr.slice(l, m + 1);
+      const right = arr.slice(m + 1, r + 1);
+      let i = 0, j = 0, k = l;
+
+      while (i < left.length && j < right.length) {
+        renderBars(mergeContainer, arr, [k]);
+        await sleep();
+        arr[k++] = left[i] <= right[j] ? left[i++] : right[j++];
+      }
+      while (i < left.length) {
+        arr[k++] = left[i++];
+        renderBars(mergeContainer, arr, [k - 1]);
+        await sleep();
+      }
+      while (j < right.length) {
+        arr[k++] = right[j++];
+        renderBars(mergeContainer, arr, [k - 1]);
+        await sleep();
+      }
+      if (l === 0 && r === arr.length - 1) {
+        renderBars(mergeContainer, arr, [], arr.map((_, idx) => idx));
+      }
+    }
+
+    function setControlsDisabled(disabled) {
+      newArrBtn.disabled = disabled;
+      startBtn.disabled = disabled;
+      applyListBtn.disabled = disabled;
+      listInput.disabled = disabled;
+    }
+
+    newArrBtn.addEventListener("click", () => generateArray());
+
+    applyListBtn.addEventListener("click", () => {
+      const parsed = parseNumbers(listInput.value);
+      if (parsed) {
+        generateArray(parsed.length, parsed);
+      } else {
+        listInput.value = baseArray.join(", ");
+      }
+    });
+
+    startBtn.addEventListener("click", async () => {
+      setControlsDisabled(true);
+      await Promise.all([
+        runBubbleSort([...baseArray]),
+        runMergeSort([...baseArray])
+      ]);
+      setControlsDisabled(false);
+    });
+
+    generateArray(15, getNumbersFromUrl());
+  </script>
+</body>
+</html>
